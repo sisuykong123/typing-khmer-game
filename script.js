@@ -143,7 +143,7 @@ let isLessonFinished = false;
 let soundOn = true;
 let webImeOn = true;
 let audioCtx = null;
-const ACCENTS = ["#0ea5e9", "#22c55e", "#f59e0b", "#ef4444", "#a855f7", "#ec4899", "#14b8a6", "#f97316"];
+const ACCENTS = ["#0284c7", "#0891b2", "#059669", "#16a34a", "#4f46e5", "#7c3aed", "#9333ea", "#be185d"];
 
 function setAccent(hex) {
   document.documentElement.style.setProperty("--accent", hex);
@@ -386,7 +386,7 @@ function handleChar(ch) {
     index++;
     playClick(true);
     setAccent(randomAccent());
-    spawnParticle(window.innerWidth / 2, window.innerHeight / 2, getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#0ea5e9");
+    spawnParticle(window.innerWidth / 2, window.innerHeight / 2, getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#0284c7");
 
     if (index >= sequence.length) {
       stopTimer();
@@ -495,7 +495,7 @@ function saveResult(wpm, acc) {
   if (wpm >= 10 && !p.badges.includes("10WPM")) p.badges.push("10WPM");
   if (acc >= 100 && !p.badges.includes("100%")) p.badges.push("100%");
   localStorage.setItem("tkh", JSON.stringify(p));
-  if (isNewRecord) setAccent("#facc15");
+  if (isNewRecord) setAccent("#b45309");
   else setAccent(randomAccent());
   renderProgress();
 }
@@ -637,7 +637,7 @@ window.addEventListener("DOMContentLoaded", () => {
         pt.y += pt.vy;
         pt.life -= 0.02;
         if (pt.color) p.fill(pt.color);
-        else p.fill("#0ea5e9");
+        else p.fill("#0284c7");
         p.circle(pt.x, pt.y, pt.life * 6);
         if (pt.life <= 0) particles.splice(i, 1);
       }
