@@ -1,49 +1,42 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="km">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827">
-  <meta name="description" content="TypingKH — រៀនវាយអក្សរខ្មែរតាមអនឡាញ">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TypingKH — រៀនវាយអក្សរខ្មែរតាមអនឡាញ</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="aurora-noise" aria-hidden="true"></div>
-  <main class="wrap">
+  <div class="wrap">
     <header class="panel topbar">
-      <a class="brand" href="#" aria-label="TypingKH home">
-        <span class="logo"><img src="./img/koompi.png" alt="" onerror="this.style.display='none';this.parentElement.textContent='✦'"></span>
-        <span class="brand-copy">
-          <span class="brand-title">TypingKH</span>
-          <span class="brand-sub">រៀនវាយអក្សរខ្មែរតាមអនឡាញ</span>
-        </span>
-      </a>
-      <nav class="nav-group" aria-label="Main controls">
-        <button class="nav-link active" id="practiceBtn" type="button">Practice</button>
-        <button class="nav-link" id="resetStatsBtn" type="button">Reset Stats</button>
-        <button class="pill-btn" id="themeBtn" type="button" aria-label="Change theme">✦ Theme: Aurora</button>
-        <button class="pill-btn on" id="soundBtn" type="button" aria-pressed="true">♫ Sounds: On</button>
-        <button class="pill-btn on" id="imeBtn" type="button" aria-pressed="true">⌨ Web IME: On</button>
-        <button class="pill-btn" id="settingsBtn" type="button">⚙ Settings</button>
-      </nav>
+      <div class="brand">
+        <div class="logo"><img src="./img/koompi.png" alt="Koompi Logo"></div>
+        <div>
+          <div class="brand-title">TypingKH</div>
+          <div class="brand-sub">រៀនវាយអក្សរខ្មែរតាមអនឡាញ</div>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <button class="nav-link active" type="button" onclick="focusTypingArea()">Practice</button>
+        <button class="nav-link" type="button" onclick="resetProgress()">Reset Stats</button>
+        <button id="soundBtn" class="pill-btn on" type="button" onclick="toggleSound()">🔊 Sounds: On</button>
+        <button id="imeBtn" class="pill-btn on" type="button" onclick="toggleIme()">⌨️ Web IME: On</button>
+      </div>
     </header>
 
     <section class="panel controls-bar">
       <div class="select-row">
-        <label for="levelSelect">Level / កម្រិត:
+        <label>Level / កម្រិត:
           <select id="levelSelect"></select>
         </label>
-        <label for="lessonSelect">Lesson / មេរៀន:
+        <label>Lesson / មេរៀន:
           <select id="lessonSelect"></select>
         </label>
       </div>
       <div class="action-row">
-        <button class="btn" id="randomBtn" type="button">⤨ Random</button>
-        <button class="btn primary" id="nextBtn" type="button">Next →</button>
+        <button class="btn" type="button" onclick="shuffleLesson()">🔀 Random</button>
+        <button class="btn primary" type="button" onclick="nextLesson()">➡️ Next</button>
       </div>
     </section>
 
@@ -52,72 +45,63 @@
         <span id="catLabel" class="cat">CONSONANTS / ព្យញ្ជនៈ:</span>
         <span id="lessonLabel">Group 1 / ព្យញ្ជនៈ វគ្គ១ (ក ដល់ ង)</span>
       </div>
-      <div class="live-stats" aria-live="polite">
-        <span>WPM <strong id="wpm">0</strong></span>
-        <span>Accuracy <strong id="accuracy">100%</strong></span>
-        <span>Time <strong id="timer">0:00</strong></span>
+      <div class="live-stats">
+        <div>WPM <strong id="wpm">0</strong></div>
+        <div>Accuracy <strong id="accuracy">100%</strong></div>
+        <div>Time <strong id="timer">0:00</strong></div>
       </div>
     </section>
 
-    <section id="promptBox" class="prompt-box" tabindex="0" aria-label="Typing practice prompt"></section>
+    <section id="promptBox" class="prompt-box" tabindex="0"></section>
+
     <div class="kb-scroll">
-      <section id="kb" class="kb" aria-label="On-screen Khmer keyboard"></section>
+      <section id="kb" class="kb"></section>
     </div>
 
     <footer class="panel progress-bar">
-      <div class="progress-copy">
-        Best WPM: <strong id="bestwpm">0</strong>
-        <span class="separator">|</span>
-        Avg Acc: <strong id="avgacc">0%</strong>
-        <span class="separator">|</span>
+      <div>
+        Best WPM: <strong id="bestwpm">0</strong> |
+        Avg Acc: <strong id="avgacc">0%</strong> |
         Completed: <strong id="completed">0</strong>
       </div>
-      <div id="badges" class="badges" aria-label="Achievements"></div>
+      <div id="badges" class="badges"></div>
     </footer>
-    <p class="footer-note">Made for learning Khmer typing · រៀនបន្តិចម្តងៗ រាល់ថ្ងៃ</p>
-  </main>
+  </div>
 
-  <canvas id="effectsCanvas" aria-hidden="true"></canvas>
+  <canvas id="confettiCanvas"></canvas>
 
-  <div id="completeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <!-- Add right before <script src="script.js"></script> -->
+  <div id="completeModal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <div class="modal-orbit" aria-hidden="true"><span id="modalMedal">✦</span></div>
-      <p class="eyebrow">LESSON COMPLETE</p>
-      <h2 id="modalTitle" class="modal-title">មេរៀនបានបញ្ចប់!</h2>
-      <p id="modalSubtitle" class="modal-sub">Great work. Keep building your Khmer typing skills.</p>
-      <div id="surpriseBonus" class="surprise-pill">✧ Surprise bonus unlocked</div>
+      <div id="modalMedal" class="medal-icon">🥳</div>
+      <h2 id="modalTitle" class="modal-title">Lesson Completed!</h2>
+      <p id="modalSubtitle" class="modal-sub">Congratulations on finishing the practice session.</p>
+      <div id="surpriseBonus" class="surprise-pill">🎁 Surprise Bonus!</div>
+
       <div class="modal-stats">
-        <div class="stat-box"><div id="modalWpm" class="stat-val">0</div><div class="stat-lbl">WPM</div></div>
-        <div class="stat-box"><div id="modalAcc" class="stat-val">100%</div><div class="stat-lbl">ACCURACY</div></div>
-        <div class="stat-box"><div id="modalTime" class="stat-val">0:00</div><div class="stat-lbl">TIME</div></div>
+        <div class="stat-box">
+          <div id="modalWpm" class="stat-val">0</div>
+          <div class="stat-lbl">WPM</div>
+        </div>
+        <div class="stat-box">
+          <div id="modalAcc" class="stat-val">100%</div>
+          <div class="stat-lbl">ACCURACY</div>
+        </div>
+        <div class="stat-box">
+          <div id="modalTime" class="stat-val">0:00</div>
+          <div class="stat-lbl">TIME</div>
+        </div>
       </div>
+
       <div class="modal-actions">
-        <button class="btn" id="closeModalBtn" type="button">Close</button>
-        <button class="btn" id="retryBtn" type="button">Retry</button>
-        <button class="btn primary" id="modalNextBtn" type="button">Next Lesson →</button>
+        <button class="btn modal-btn" type="button" onclick="closeModal()">Close</button>
+        <button class="btn modal-btn" type="button" onclick="retryLesson()">Retry</button>
+        <button class="btn primary modal-btn" type="button" onclick="modalNextLesson()">Next Lesson</button>
       </div>
     </div>
   </div>
 
-  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-labelledby="settingsTitle">
-    <div class="modal-card settings-card">
-      <button class="modal-x" id="closeSettingsBtn" type="button" aria-label="Close settings">×</button>
-      <p class="eyebrow">PERSONALIZE YOUR SPACE</p>
-      <h2 id="settingsTitle" class="modal-title">Theme settings</h2>
-      <p class="modal-sub">Choose a comfortable look. Your choice is saved on this device.</p>
-      <div class="theme-grid" id="themeGrid">
-        <button class="theme-choice selected" data-theme="aurora" type="button"><span class="theme-swatch aurora-swatch"></span><span>Midnight Aurora</span></button>
-        <button class="theme-choice" data-theme="cyberpunk" type="button"><span class="theme-swatch cyber-swatch"></span><span>Cyberpunk Neon</span></button>
-        <button class="theme-choice" data-theme="emerald" type="button"><span class="theme-swatch emerald-swatch"></span><span>Emerald Focus</span></button>
-        <button class="theme-choice" data-theme="ocean" type="button"><span class="theme-swatch ocean-swatch"></span><span>Deep Ocean</span></button>
-        <button class="theme-choice" data-theme="sunset" type="button"><span class="theme-swatch sunset-swatch"></span><span>Cosmic Sunset</span></button>
-      </div>
-      <label class="setting-row"><span><strong>Surprise theme</strong><small>Change theme when you move to the next lesson</small></span><input id="surpriseToggle" type="checkbox" checked></label>
-      <label class="setting-row"><span><strong>Ambient animation</strong><small>Slow background glow movement</small></span><input id="motionToggle" type="checkbox" checked></label>
-      <div class="modal-actions"><button class="btn primary" id="doneSettingsBtn" type="button">Done</button></div>
-    </div>
-  </div>
-
-  <script src="script.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
