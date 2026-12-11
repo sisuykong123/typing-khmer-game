@@ -104,6 +104,12 @@ body {
   border: 1px solid var(--border);
   cursor: pointer;
   white-space: nowrap;
+  transition: transform 0.06s ease, filter 0.06s ease, background 0.15s ease;
+}
+
+.pill-btn:active {
+  transform: scale(0.97);
+  filter: brightness(1.15);
 }
 
 .pill-btn.on {
@@ -170,6 +176,7 @@ select {
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
+  transition: background 0.3s ease, border-color 0.3s ease;
 }
 
 .lesson-meta {
@@ -243,8 +250,9 @@ select {
 
 .char-item.current {
   color: #ffffff;
-  background: #0284c7;
-  box-shadow: 0 0 0 1px #38bdf8;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
 }
 
 .char-item.wrong {

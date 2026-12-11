@@ -143,6 +143,15 @@ let isLessonFinished = false;
 let soundOn = true;
 let webImeOn = true;
 let audioCtx = null;
+const ACCENTS = ["#0ea5e9", "#22c55e", "#f59e0b", "#ef4444", "#a855f7", "#ec4899", "#14b8a6", "#f97316"];
+
+function setAccent(hex) {
+  document.documentElement.style.setProperty("--accent", hex);
+}
+
+function randomAccent() {
+  return ACCENTS[Math.floor(Math.random() * ACCENTS.length)];
+}
 
 const kbEl = document.getElementById("kb");
 const promptEl = document.getElementById("promptBox");
@@ -171,6 +180,15 @@ function isKhmerChar(ch) {
 
 function playClick(ok = true) {
   if (!soundOn) return;
+  playTone(ok ? 600 : 250, 0.06, "sine", 0.08);
+}
+
+function playToggleSound(on) {
+  if (!soundOn) return;
+  playTone(on ? 880 : 440, 0.07, "sine", 0.15);
+}
+
+function playTone(freq, gainVol, type, duration) {
   try {
     if (!audioCtx) {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -180,12 +198,14 @@ function playClick(ok = true) {
     }
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.frequency.value = ok ? 540 : 210;
-    gain.gain.value = 0.04;
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(gainVol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start();
-    osc.stop(audioCtx.currentTime + 0.05);
+    osc.stop(audioCtx.currentTime + duration);
   } catch (_) {}
 }
 
@@ -202,6 +222,7 @@ function toggleIme() {
   const btn = document.getElementById("imeBtn");
   btn.textContent = webImeOn ? "⌨️ Web IME: On" : "⌨️ Web IME: Off";
   btn.classList.toggle("on", webImeOn);
+  playToggleSound(webImeOn);
   updateKeyboardState();
   focusTypingArea();
 }
@@ -364,6 +385,8 @@ function handleChar(ch) {
     wrongIndices.delete(index);
     index++;
     playClick(true);
+    setAccent(randomAccent());
+    spawnParticle(window.innerWidth / 2, window.innerHeight / 2, getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#0ea5e9");
 
     if (index >= sequence.length) {
       stopTimer();
@@ -462,6 +485,7 @@ function saveResult(wpm, acc) {
   const p = JSON.parse(
     localStorage.getItem("tkh") || '{"best":0,"accs":[],"done":0,"badges":[]}'
   );
+  const isNewRecord = wpm > p.best;
   if (wpm > p.best) p.best = wpm;
   p.accs.push(acc);
   p.done++;
@@ -471,6 +495,8 @@ function saveResult(wpm, acc) {
   if (wpm >= 10 && !p.badges.includes("10WPM")) p.badges.push("10WPM");
   if (acc >= 100 && !p.badges.includes("100%")) p.badges.push("100%");
   localStorage.setItem("tkh", JSON.stringify(p));
+  if (isNewRecord) setAccent("#facc15");
+  else setAccent(randomAccent());
   renderProgress();
 }
 
@@ -583,8 +609,44 @@ window.addEventListener("keyup", (e) => {
   }
 });
 
-buildKeyboardOnce();
-initLevels();
-loadLesson(0);
-renderProgress();
-focusTypingArea();
+let particles = [];
+
+function spawnParticle(x, y, color) {
+  particles.push({ x, y, vx: (Math.random() - 0.5) * 2, vy: (Math.random() - 0.5) * 2 - 1, life: 1, color });
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  new p5((p) => {
+    p.setup = () => {
+      const cnv = p.createCanvas(p.windowWidth, p.windowHeight);
+      cnv.position(0, 0, "fixed");
+      cnv.style("pointer-events", "none");
+      cnv.style("z-index", "50");
+      p.noStroke();
+    };
+
+    p.windowResized = () => {
+      p.resizeCanvas(p.windowWidth, p.windowHeight);
+    };
+
+    p.draw = () => {
+      p.clear();
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life -= 0.02;
+        if (pt.color) p.fill(pt.color);
+        else p.fill("#0ea5e9");
+        p.circle(pt.x, pt.y, pt.life * 6);
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+    };
+  });
+
+  buildKeyboardOnce();
+  initLevels();
+  loadLesson(0);
+  renderProgress();
+  focusTypingArea();
+});
