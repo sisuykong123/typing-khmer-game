@@ -1,181 +1,488 @@
-const lessons = {
-  Consonants: [
-    "ក ខ គ ឃ ង",
-    "ច ឆ ជ ឈ ញ",
-    "ដ ឋ ឌ ឍ ណ",
-    "ត ថ ទ ធ ន",
-    "ប ផ ព ភ ម",
-    "យ រ ល វ",
-    "ស ហ ឡ អ",
+const LEVELS = [
+  { id: "consonants", label: "Level 1: Consonants / ព្យញ្ជនៈ" },
+  { id: "vowels", label: "Level 2: Dependent Vowels / ស្រៈនិស្ស័យ" },
+  { id: "words", label: "Level 3: Simple Words / ពាក្យងាយៗ" },
+  { id: "sentences", label: "Level 4: Short Sentences / ល្បះខ្លីៗ" },
+  { id: "paragraphs", label: "Level 5: Paragraphs / កថាខណ្ឌ" }
+];
+
+const LESSONS = [
+  {
+    level: "consonants",
+    category: "CONSONANTS / ព្យញ្ជនៈ:",
+    name: "Group 1 / ព្យញ្ជនៈ វគ្គ១ (ក ដល់ ង)",
+    chars: ["ក", "ខ", "គ", "ឃ", "ង", "ក", "ខ", "គ", "ឃ", "ង"]
+  },
+  {
+    level: "consonants",
+    category: "CONSONANTS / ព្យញ្ជនៈ:",
+    name: "Group 2 / ព្យញ្ជនៈ វគ្គ២ (ច ដល់ ញ)",
+    chars: ["ច", "ឆ", "ជ", "ឈ", "ញ", "ច", "ឆ", "ជ", "ឈ", "ញ"]
+  },
+  {
+    level: "consonants",
+    category: "CONSONANTS / ព្យញ្ជនៈ:",
+    name: "Group 3 / ព្យញ្ជនៈ វគ្គ៣ (ដ ដល់ ណ)",
+    chars: ["ដ", "ឋ", "ឌ", "ឍ", "ណ", "ដ", "ឋ", "ឌ", "ឍ", "ណ"]
+  },
+  {
+    level: "vowels",
+    category: "DEPENDENT VOWELS / ស្រៈនិស្ស័យ:",
+    name: "Basic Vowels / ស្រៈនិស្ស័យ",
+    chars: ["ា", "ិ", "ី", "ឹ", "ឺ", "ុ", "ូ", "េ", "ៃ", "ោ"]
+  },
+  {
+    level: "vowels",
+    category: "DEPENDENT VOWELS / ស្រៈនិស្ស័យ:",
+    name: "More Vowels / ស្រៈផ្សំ",
+    chars: ["ើ", "ឿ", "ៀ", "ោះ", "េះ", "ុះ", "ុំ", "ាំ", "ះ", "់"]
+  },
+  {
+    level: "words",
+    category: "SIMPLE WORDS / ពាក្យងាយៗ:",
+    name: "Everyday Words / ពាក្យប្រចាំថ្ងៃ",
+    items: ["កក", "ខា", "គោ", "ឃ្លា", "ងាយ", "ចិត្ត", "ដី", "បាយ", "សាលា", "មិត្ត"]
+  },
+  {
+    level: "sentences",
+    category: "SHORT SENTENCES / ល្បះខ្លីៗ:",
+    name: "Daily Sentences / ល្បះប្រចាំថ្ងៃ",
+    items: ["ខ្ញុំរៀនវាយអក្សរខ្មែរ។", "ថ្ងៃនេះអាកាសធាតុល្អ។", "កូនទៅសាលារៀន។"]
+  },
+  {
+    level: "paragraphs",
+    category: "PARAGRAPHS / កថាខណ្ឌ:",
+    name: "Short Paragraph / កថាខណ្ឌខ្លី",
+    items: ["ការហាត់វាយអក្សរខ្មែរជារៀងរាល់ថ្ងៃ ជួយឲ្យអ្នកវាយបានលឿន និងត្រឹមត្រូវជាងមុន។"]
+  }
+];
+
+const KB_ROWS = [
+  [
+    { code: "Backquote", label: "`", normal: "«", shift: "»" },
+    { code: "Digit1", label: "1", normal: "១", shift: "!" },
+    { code: "Digit2", label: "2", normal: "២", shift: "ៗ" },
+    { code: "Digit3", label: "3", normal: "៣", shift: '"' },
+    { code: "Digit4", label: "4", normal: "៤", shift: "៛" },
+    { code: "Digit5", label: "5", normal: "៥", shift: "%" },
+    { code: "Digit6", label: "6", normal: "៦", shift: "៍" },
+    { code: "Digit7", label: "7", normal: "៧", shift: "័" },
+    { code: "Digit8", label: "8", normal: "៨", shift: "៏" },
+    { code: "Digit9", label: "9", normal: "៩", shift: "(" },
+    { code: "Digit0", label: "0", normal: "០", shift: ")" },
+    { code: "Minus", label: "-", normal: "ឥ", shift: "៌" },
+    { code: "Equal", label: "=", normal: "ឲ", shift: "+" },
+    { code: "Backspace", label: "Backspace", fn: true, cls: "w-2" }
   ],
-  Words: ["អ្នកបានទៅរៀន", "សាលា គ្រូ សិស្ស", "កម្ពុជា ភ្នំពេញ"],
-  Sentences: [
-    "ស្រលាញ់កម្ពុជា",
-    "សាលារៀនបង្រៀនអក្សរខ្មែរ",
-    "ភ្នំពេញគឺជារាជធានីកម្ពុជា",
+  [
+    { code: "Tab", label: "Tab", fn: true, cls: "w-1_5" },
+    { code: "KeyQ", label: "Q", normal: "ឆ", shift: "ឈ" },
+    { code: "KeyW", label: "W", normal: "ឹ", shift: "ឺ" },
+    { code: "KeyE", label: "E", normal: "េ", shift: "ែ" },
+    { code: "KeyR", label: "R", normal: "រ", shift: "ឬ" },
+    { code: "KeyT", label: "T", normal: "ត", shift: "ទ" },
+    { code: "KeyY", label: "Y", normal: "យ", shift: "ួ" },
+    { code: "KeyU", label: "U", normal: "ុ", shift: "ូ" },
+    { code: "KeyI", label: "I", normal: "ិ", shift: "ី" },
+    { code: "KeyO", label: "O", normal: "ោ", shift: "ៅ" },
+    { code: "KeyP", label: "P", normal: "ផ", shift: "ភ" },
+    { code: "BracketLeft", label: "[", normal: "ៀ", shift: "ឿ" },
+    { code: "BracketRight", label: "]", normal: "ឪ", shift: "ឧ" },
+    { code: "Backslash", label: "\\", normal: "ឮ", shift: "ឭ" }
   ],
-};
-let level = "Consonants",
-  lessonIdx = 0,
-  target = "",
-  pos = 0,
-  correct = 0,
-  total = 0,
-  started = false,
-  timer = null,
-  startTime = 0;
-const inp = document.getElementById("inp"),
-  tb = document.getElementById("textbox");
-function initLevels() {
-  const s = document.getElementById("level");
-  Object.keys(lessons).forEach((k) => {
-    const o = document.createElement("option");
-    o.value = k;
-    o.textContent = k;
-    s.appendChild(o);
-  });
-  loadLessons();
+  [
+    { code: "CapsLock", label: "Caps Lock", fn: true, cls: "w-1_5" },
+    { code: "KeyA", label: "A", normal: "ា", shift: "ាំ" },
+    { code: "KeyS", label: "S", normal: "ស", shift: "ៃ" },
+    { code: "KeyD", label: "D", normal: "ដ", shift: "ឌ" },
+    { code: "KeyF", label: "F", normal: "ថ", shift: "ធ" },
+    { code: "KeyG", label: "G", normal: "ង", shift: "អ" },
+    { code: "KeyH", label: "H", normal: "ហ", shift: "ះ" },
+    { code: "KeyJ", label: "J", normal: "្", shift: "ញ" },
+    { code: "KeyK", label: "K", normal: "ក", shift: "គ" },
+    { code: "KeyL", label: "L", normal: "ល", shift: "ឡ" },
+    { code: "Semicolon", label: ";", normal: "ើ", shift: "ោះ" },
+    { code: "Quote", label: "'", normal: "់", shift: "៉" },
+    { code: "Enter", label: "Enter", fn: true, cls: "w-2_2" }
+  ],
+  [
+    { code: "ShiftLeft", label: "Shift", fn: true, shiftKey: true, cls: "w-2_2" },
+    { code: "KeyZ", label: "Z", normal: "ឋ", shift: "ឍ" },
+    { code: "KeyX", label: "X", normal: "ខ", shift: "ឃ" },
+    { code: "KeyC", label: "C", normal: "ច", shift: "ជ" },
+    { code: "KeyV", label: "V", normal: "វ", shift: "េះ" },
+    { code: "KeyB", label: "B", normal: "ប", shift: "ព" },
+    { code: "KeyN", label: "N", normal: "ន", shift: "ណ" },
+    { code: "KeyM", label: "M", normal: "ម", shift: "ំ" },
+    { code: "Comma", label: ",", normal: "ុំ", shift: "ុះ" },
+    { code: "Period", label: ".", normal: "។", shift: "៕" },
+    { code: "Slash", label: "/", normal: "៊", shift: "?" },
+    { code: "ShiftRight", label: "Shift", fn: true, shiftKey: true, cls: "w-2_2" }
+  ],
+  [
+    { code: "ControlLeft", label: "Ctrl", fn: true, cls: "w-1_5" },
+    { code: "AltLeft", label: "Alt", fn: true, cls: "w-1_5" },
+    { code: "Space", label: "Space", fn: true, cls: "space" },
+    { code: "AltRight", label: "Alt", fn: true, cls: "w-1_5" },
+    { code: "ControlRight", label: "Ctrl", fn: true, cls: "w-1_5" }
+  ]
+];
+
+let currentLessonIdx = 0;
+let sequence = [...LESSONS[0].chars];
+let index = 0;
+let wrongIndices = new Set();
+let correctTyped = 0;
+let totalTyped = 0;
+let startTime = null;
+let elapsedSec = 0;
+let timerId = null;
+let isShiftHeld = false;
+let isShiftLatched = false;
+let isLessonFinished = false;
+let soundOn = true;
+let webImeOn = true;
+let audioCtx = null;
+
+const kbEl = document.getElementById("kb");
+const promptEl = document.getElementById("promptBox");
+const keyEls = new Map();
+const keyGlyphEls = new Map();
+
+function buildSequence(lesson) {
+  if (Array.isArray(lesson.chars)) return [...lesson.chars];
+  return lesson.items.join(" ").split("");
 }
-function loadLessons() {
-  level = document.getElementById("level").value;
-  const s = document.getElementById("lesson");
-  s.innerHTML = "";
-  lessons[level].forEach((t, i) => {
-    const o = document.createElement("option");
-    o.value = i;
-    o.textContent = "Lesson " + (i + 1);
-    s.appendChild(o);
-  });
-  lessonIdx = 0;
-  loadLesson();
-}
-function loadLesson() {
-  lessonIdx = +document.getElementById("lesson").value;
-  target = lessons[level][lessonIdx];
-  pos = 0;
-  correct = 0;
-  total = 0;
-  started = false;
-  if (timer) {
-    clearInterval(timer);
-    timer = null;
+
+function focusTypingArea() {
+  if (document.activeElement && typeof document.activeElement.blur === "function") {
+    document.activeElement.blur();
   }
-  document.getElementById("result").classList.add("hidden");
-  render();
-  updateStats();
+  promptEl.focus({ preventScroll: true });
 }
-function nextLesson() {
-  const s = document.getElementById("lesson");
-  if (lessonIdx + 1 < s.options.length) {
-    s.value = lessonIdx + 1;
-    loadLesson();
-  }
+
+function normalizeKhmer(str) {
+  return (str || "").normalize("NFC");
 }
-function randomLesson() {
-  const levels = Object.keys(lessons);
-  level = levels[Math.floor(Math.random() * levels.length)];
-  document.getElementById("level").value = level;
-  loadLessons();
-  document.getElementById("lesson").value = Math.floor(
-    Math.random() * lessons[level].length,
-  );
-  loadLesson();
+
+function isKhmerChar(ch) {
+  return /[\u1780-\u17FF]/.test(ch);
 }
-function render() {
-  let html = "";
-  for (let i = 0; i < target.length; i++) {
-    const c = target[i];
-    if (i < pos) html += `<span class="correct">${c}</span>`;
-    else if (i === pos) html += `<span class="current">${c}</span>`;
-    else html += `<span class="pending">${c}</span>`;
-  }
-  tb.innerHTML = html;
-}
-function start() {
-  loadLesson();
-  inp.focus();
-}
-function reset() {
-  loadLesson();
-}
-function updateStats() {
-  const elapsed = started ? (Date.now() - startTime) / 1000 : 0;
-  const wpm = elapsed > 0 ? Math.round(correct / 5 / (elapsed / 60)) : 0;
-  const acc = total > 0 ? Math.round((correct / total) * 100) : 100;
-  document.getElementById("wpm").textContent = wpm;
-  document.getElementById("acc").textContent = acc + "%";
-  document.getElementById("time").textContent = formatTime(elapsed);
-  document.getElementById("prog").textContent = target.length
-    ? Math.round((pos / target.length) * 100) + "%"
-    : "0%";
-}
-function formatTime(s) {
-  const m = Math.floor(s / 60);
-  return m + ":" + String(Math.floor(s % 60)).padStart(2, "0");
-}
-tb.addEventListener("click", () => inp.focus());
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Backspace") {
-    if (pos > 0) {
-      pos--;
-      correct = Math.max(0, correct - 1);
-      total = Math.max(0, total - 1);
+
+function playClick(ok = true) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     }
-    render();
-    updateStats();
-    e.preventDefault();
-  }
-});
-inp.addEventListener("input", (e) => {
-  if (!target || pos >= target.length) return;
-  const v = inp.value;
-  inp.value = "";
-  if (!v) return;
-  const ch = v[v.length - 1];
-  if (!started) {
-    started = true;
-    startTime = Date.now();
-    timer = setInterval(updateStats, 200);
-  }
-  total++;
-  if (ch === target[pos]) {
-    correct++;
-    pos++;
-  }
-  render();
-  updateStats();
-  if (pos >= target.length) {
-    clearInterval(timer);
-    timer = null;
-    showResult();
-  }
-});
-function showResult() {
-  const elapsed = (Date.now() - startTime) / 1000;
-  const wpm = elapsed > 0 ? Math.round(correct / 5 / (elapsed / 60)) : 0;
-  const acc = total > 0 ? Math.round((correct / total) * 100) : 100;
-  document.getElementById("rwpm").textContent = wpm;
-  document.getElementById("racc").textContent = acc + "%";
-  document.getElementById("rtime").textContent = Math.round(elapsed) + "s";
-  document.getElementById("result").classList.remove("hidden");
-  saveProgress(wpm, acc);
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.frequency.value = ok ? 540 : 210;
+    gain.gain.value = 0.04;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.05);
+  } catch (_) {}
 }
-function saveProgress(wpm, acc) {
+
+function toggleSound() {
+  soundOn = !soundOn;
+  const btn = document.getElementById("soundBtn");
+  btn.textContent = soundOn ? "🔊 Sounds: On" : "🔇 Sounds: Off";
+  btn.classList.toggle("on", soundOn);
+  focusTypingArea();
+}
+
+function toggleIme() {
+  webImeOn = !webImeOn;
+  const btn = document.getElementById("imeBtn");
+  btn.textContent = webImeOn ? "⌨️ Web IME: On" : "⌨️ Web IME: Off";
+  btn.classList.toggle("on", webImeOn);
+  updateKeyboardState();
+  focusTypingArea();
+}
+
+function findTargetCode(ch) {
+  if (ch === " ") return "Space";
+  const targetNorm = normalizeKhmer(ch);
+  for (const row of KB_ROWS) {
+    for (const k of row) {
+      if (k.fn) continue;
+      if (normalizeKhmer(k.normal) === targetNorm || normalizeKhmer(k.shift) === targetNorm) {
+        return k.code;
+      }
+    }
+  }
+  return null;
+}
+
+function formatKeyGlyph(ch) {
+  if (!ch) return "";
+  const norm = normalizeKhmer(ch);
+  return /[\u17B6-\u17D3]/.test(norm) ? `\u25CC${norm}` : norm;
+}
+
+function buildKeyboardOnce() {
+  kbEl.innerHTML = "";
+  keyEls.clear();
+  keyGlyphEls.clear();
+
+  KB_ROWS.forEach((row) => {
+    const r = document.createElement("div");
+    r.className = "kb-row";
+
+    row.forEach((k) => {
+      const btn = document.createElement("div");
+      btn.className = `key ${k.cls || ""} ${k.fn ? "fn" : ""}`;
+      btn.dataset.code = k.code;
+
+      if (k.fn) {
+        btn.textContent = k.label;
+      } else {
+        const lat = document.createElement("span");
+        lat.className = "latin";
+        lat.textContent = k.label;
+
+        const kh = document.createElement("span");
+        kh.className = "khmer";
+        kh.textContent = formatKeyGlyph(k.normal);
+
+        btn.appendChild(lat);
+        btn.appendChild(kh);
+        keyGlyphEls.set(k.code, { keyData: k, glyphEl: kh });
+      }
+
+      btn.addEventListener("click", () => {
+        if (k.shiftKey) {
+          isShiftLatched = !isShiftLatched;
+          updateKeyboardState();
+          focusTypingArea();
+          return;
+        }
+        if (k.code === "Space") {
+          handleChar(" ");
+          focusTypingArea();
+          return;
+        }
+        if (!k.fn) {
+          const useShift = isShiftHeld || isShiftLatched;
+          const ch = useShift ? k.shift : k.normal;
+          handleChar(ch);
+          if (isShiftLatched) {
+  isShiftLatched = false;
+  isLessonFinished = false;
+            updateKeyboardState();
+          }
+          focusTypingArea();
+        }
+      });
+
+      keyEls.set(k.code, btn);
+      r.appendChild(btn);
+    });
+
+    kbEl.appendChild(r);
+  });
+
+  updateKeyboardState();
+}
+
+function updateKeyboardState() {
+  const targetChar = sequence[index];
+  const targetCode = findTargetCode(targetChar);
+  const shiftActive = Boolean(isShiftHeld || isShiftLatched);
+
+  keyEls.forEach((btn, code) => {
+    btn.classList.toggle("target", code === targetCode);
+    const isShiftKey = code === "ShiftLeft" || code === "ShiftRight";
+    btn.classList.toggle("shift-active", isShiftKey && shiftActive);
+  });
+
+  keyGlyphEls.forEach(({ keyData, glyphEl }) => {
+    const glyphChar = shiftActive ? keyData.shift : keyData.normal;
+    glyphEl.textContent = formatKeyGlyph(glyphChar);
+  });
+}
+
+function renderPrompt() {
+  promptEl.innerHTML = "";
+  sequence.forEach((ch, idx) => {
+    const span = document.createElement("span");
+    span.className = "char-item";
+    if (ch === " ") {
+      span.classList.add("space-char");
+      span.textContent = "·";
+    } else {
+      span.textContent = formatKeyGlyph(ch);
+    }
+    if (idx < index) span.classList.add("done");
+    else if (idx === index) span.classList.add(wrongIndices.has(idx) ? "wrong" : "current");
+    promptEl.appendChild(span);
+  });
+}
+
+function updateStats() {
+  const mins = Math.max(elapsedSec / 60, 1 / 60);
+  const wpm = elapsedSec > 0 ? Math.round((correctTyped / 5) / mins) : 0;
+  const acc = totalTyped > 0 ? Math.round((correctTyped / totalTyped) * 100) : 100;
+  const m = Math.floor(elapsedSec / 60);
+  const s = String(elapsedSec % 60).padStart(2, "0");
+
+  document.getElementById("wpm").textContent = wpm;
+  document.getElementById("accuracy").textContent = `${acc}%`;
+  document.getElementById("timer").textContent = `${m}:${s}`;
+}
+
+function startTimerIfNeeded() {
+  if (timerId) return;
+  startTime = Date.now() - elapsedSec * 1000;
+  timerId = setInterval(() => {
+    elapsedSec = Math.floor((Date.now() - startTime) / 1000);
+    updateStats();
+  }, 500);
+}
+
+function stopTimer() {
+  clearInterval(timerId);
+  timerId = null;
+}
+
+function handleChar(ch) {
+  if (!ch) return;
+  startTimerIfNeeded();
+  totalTyped++;
+
+  const expected = normalizeKhmer(sequence[index]);
+  const actual = normalizeKhmer(ch);
+
+  if (actual === expected) {
+    correctTyped++;
+    wrongIndices.delete(index);
+    index++;
+    playClick(true);
+
+    if (index >= sequence.length) {
+      stopTimer();
+      elapsedSec = Math.max(1, Math.floor((Date.now() - startTime) / 1000));
+      const mins = Math.max(elapsedSec / 60, 1 / 60);
+      const finalWpm = Math.round((correctTyped / 5) / mins);
+      const finalAcc = Math.round((correctTyped / Math.max(totalTyped, 1)) * 100);
+      updateStats();
+      renderPrompt();
+      saveResult(finalWpm, finalAcc);
+      isLessonFinished = true;
+      showCompletionModal(finalWpm, finalAcc, `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, "0")}`);
+      return;
+    }
+  } else {
+    wrongIndices.add(index);
+    playClick(false);
+  }
+
+  updateStats();
+  renderPrompt();
+  updateKeyboardState();
+}
+
+function syncLessonsForLevel(levelId, selectedIdx = null) {
+  const lessonSel = document.getElementById("lessonSelect");
+  const filtered = LESSONS.map((l, idx) => ({ ...l, idx })).filter(
+    (l) => l.level === levelId
+  );
+  lessonSel.innerHTML = filtered
+    .map((l) => `<option value="${l.idx}">${l.name}</option>`)
+    .join("");
+  const targetIdx = selectedIdx !== null ? selectedIdx : (filtered[0]?.idx ?? 0);
+  lessonSel.value = targetIdx;
+  return targetIdx;
+}
+
+function initLevels() {
+  const levelSel = document.getElementById("levelSelect");
+  const lessonSel = document.getElementById("lessonSelect");
+
+  levelSel.innerHTML = LEVELS.map(
+    (lv) => `<option value="${lv.id}">${lv.label}</option>`
+  ).join("");
+
+  levelSel.onchange = () => {
+    const nextIdx = syncLessonsForLevel(levelSel.value);
+    loadLesson(nextIdx);
+    focusTypingArea();
+  };
+
+  lessonSel.onchange = () => {
+    loadLesson(Number(lessonSel.value));
+    focusTypingArea();
+  };
+}
+
+function loadLesson(idx) {
+  currentLessonIdx = (idx + LESSONS.length) % LESSONS.length;
+  const l = LESSONS[currentLessonIdx];
+
+  document.getElementById("levelSelect").value = l.level;
+  syncLessonsForLevel(l.level, currentLessonIdx);
+  document.getElementById("catLabel").textContent = l.category;
+  document.getElementById("lessonLabel").textContent = l.name;
+
+  sequence = buildSequence(l);
+  index = 0;
+  wrongIndices.clear();
+  correctTyped = 0;
+  totalTyped = 0;
+  elapsedSec = 0;
+  isShiftHeld = false;
+  isShiftLatched = false;
+  stopTimer();
+  updateStats();
+  renderPrompt();
+  updateKeyboardState();
+}
+
+function shuffleLesson() {
+  sequence = [...sequence].sort(() => Math.random() - 0.5);
+  index = 0;
+  wrongIndices.clear();
+  renderPrompt();
+  updateKeyboardState();
+  focusTypingArea();
+}
+
+function nextLesson() {
+  loadLesson(currentLessonIdx + 1);
+  focusTypingArea();
+}
+
+function saveResult(wpm, acc) {
   const p = JSON.parse(
-    localStorage.getItem("tkh") || '{"best":0,"accs":[],"done":0,"badges":[]}',
+    localStorage.getItem("tkh") || '{"best":0,"accs":[],"done":0,"badges":[]}'
   );
   if (wpm > p.best) p.best = wpm;
   p.accs.push(acc);
   p.done++;
+  if (p.done >= 1 && !p.badges.includes("First Lesson")) p.badges.push("First Lesson");
+  if (wpm >= 5 && !p.badges.includes("5 WPM")) p.badges.push("5 WPM");
   if (p.done >= 1 && !p.badges.includes("First")) p.badges.push("First");
   if (wpm >= 10 && !p.badges.includes("10WPM")) p.badges.push("10WPM");
   if (acc >= 100 && !p.badges.includes("100%")) p.badges.push("100%");
   localStorage.setItem("tkh", JSON.stringify(p));
   renderProgress();
 }
+
+function resetProgress() {
+  localStorage.removeItem("tkh");
+  renderProgress();
+  focusTypingArea();
+}
+
 function renderProgress() {
   const p = JSON.parse(
-    localStorage.getItem("tkh") || '{"best":0,"accs":[],"done":0,"badges":[]}',
+    localStorage.getItem("tkh") || '{"best":0,"accs":[],"done":0,"badges":[]}'
   );
   document.getElementById("bestwpm").textContent = p.best;
   const avg = p.accs.length
@@ -187,16 +494,97 @@ function renderProgress() {
   bd.innerHTML = "";
   p.badges.forEach((b) => {
     const d = document.createElement("div");
-    d.className = "badge earned";
+    d.className = "badge";
     d.textContent = b;
     bd.appendChild(d);
   });
 }
-const kb = document.getElementById("kb");
-[...""].forEach((c) => {
-  const d = document.createElement("div");
-  d.textContent = c;
-  kb.appendChild(d);
+
+function showCompletionModal(wpm, acc, time) {
+  const m = document.getElementById("completeModal");
+  document.getElementById("modalWpm").textContent = wpm;
+  document.getElementById("modalAcc").textContent = acc + "%";
+  document.getElementById("modalTime").textContent = time;
+  m.classList.remove("hidden");
+}
+function closeModal() {
+  document.getElementById("completeModal").classList.add("hidden");
+}
+function retryLesson() {
+  isLessonFinished = false;
+  closeModal();
+  loadLesson(currentLessonIdx);
+}
+function modalNextLesson() {
+  isLessonFinished = false;
+  closeModal();
+  nextLesson();
+}
+
+window.addEventListener("keydown", (e) => {
+  if (isLessonFinished) {
+    if (e.key === "Enter") { e.preventDefault(); modalNextLesson(); }
+    if (e.key === "Escape") { e.preventDefault(); closeModal(); }
+    return;
+  }
+
+  if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+  if (document.activeElement.tagName === "SELECT" && e.key.length === 1) {
+    document.activeElement.blur();
+  }
+
+  const el = keyEls.get(e.code);
+  if (el) el.classList.add("pressed");
+
+  if (e.key === "Shift") {
+    if (!isShiftHeld) {
+      isShiftHeld = true;
+      updateKeyboardState();
+    }
+    return;
+  }
+
+  if (e.code === "Space") {
+    e.preventDefault();
+    handleChar(" ");
+    return;
+  }
+
+  if (e.key && e.key.length === 1 && isKhmerChar(e.key)) {
+    e.preventDefault();
+    handleChar(e.key);
+    return;
+  }
+
+  if (webImeOn) {
+    const found = KB_ROWS.flat().find((k) => k.code === e.code && !k.fn);
+    if (found) {
+      e.preventDefault();
+      handleChar(e.shiftKey ? found.shift : found.normal);
+      return;
+    }
+  }
+
+  if (e.key && e.key.length === 1) {
+    e.preventDefault();
+    handleChar(e.key);
+  }
 });
+
+window.addEventListener("keyup", (e) => {
+  const el = keyEls.get(e.code);
+  if (el) el.classList.remove("pressed");
+
+  if (e.key === "Shift") {
+    isShiftHeld = false;
+    updateKeyboardState();
+  }
+});
+
+buildKeyboardOnce();
 initLevels();
+loadLesson(0);
 renderProgress();
+focusTypingArea();

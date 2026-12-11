@@ -1,73 +1,106 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="km">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
-    <title>TypingKH</title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="style.css" />
-  </head>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TypingKH — រៀនវាយអក្សរខ្មែរតាមអនឡាញ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="panel topbar">
+      <div class="brand">
+        <div class="logo">២</div>
+        <div>
+          <div class="brand-title">TypingKH</div>
+          <div class="brand-sub">រៀនវាយអក្សរខ្មែរតាមអនឡាញ</div>
+        </div>
+      </div>
 
-  <body>
-    <div class="wrap">
-      <h1>TypingKH - រៀនវាយអក្សរខ្មែរ</h1>
-      <p class="sub">Level / កម្រិត & Lesson / មេរៀន</p>
-      <div class="row">
-        <select id="level" onchange="loadLessons()"></select
-        ><select id="lesson" onchange="loadLesson()"></select
-        ><button onclick="nextLesson()">Next</button
-        ><button class="sec" onclick="randomLesson()">Random</button>
+      <div class="nav-group">
+        <button class="nav-link active" type="button" onclick="focusTypingArea()">Practice</button>
+        <button class="nav-link" type="button" onclick="resetProgress()">Reset Stats</button>
+        <button id="soundBtn" class="pill-btn on" type="button" onclick="toggleSound()">🔊 Sounds: On</button>
+        <button id="imeBtn" class="pill-btn on" type="button" onclick="toggleIme()">⌨️ Web IME: On</button>
       </div>
-      <div class="stats">
-        <div class="stat">
-          <div class="v" id="wpm">0</div>
-          <div class="l">WPM</div>
+    </header>
+
+    <section class="panel controls-bar">
+      <div class="select-row">
+        <label>Level / កម្រិត:
+          <select id="levelSelect"></select>
+        </label>
+        <label>Lesson / មេរៀន:
+          <select id="lessonSelect"></select>
+        </label>
+      </div>
+      <div class="action-row">
+        <button class="btn" type="button" onclick="shuffleLesson()">🔀 Random</button>
+        <button class="btn primary" type="button" onclick="nextLesson()">➡️ Next</button>
+      </div>
+    </section>
+
+    <section class="lesson-meta">
+      <div class="lesson-title">
+        <span id="catLabel" class="cat">CONSONANTS / ព្យញ្ជនៈ:</span>
+        <span id="lessonLabel">Group 1 / ព្យញ្ជនៈ វគ្គ១ (ក ដល់ ង)</span>
+      </div>
+      <div class="live-stats">
+        <div>WPM <strong id="wpm">0</strong></div>
+        <div>Accuracy <strong id="accuracy">100%</strong></div>
+        <div>Time <strong id="timer">0:00</strong></div>
+      </div>
+    </section>
+
+    <section id="promptBox" class="prompt-box" tabindex="0"></section>
+
+    <div class="kb-scroll">
+      <section id="kb" class="kb"></section>
+    </div>
+
+    <footer class="panel progress-bar">
+      <div>
+        Best WPM: <strong id="bestwpm">0</strong> |
+        Avg Acc: <strong id="avgacc">0%</strong> |
+        Completed: <strong id="completed">0</strong>
+      </div>
+      <div id="badges" class="badges"></div>
+    </footer>
+  </div>
+
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Add right before <script src="script.js"></script> -->
+  <div id="completeModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div id="modalMedal" class="medal-icon">🏅</div>
+      <h2 id="modalTitle" class="modal-title">Lesson Completed!</h2>
+      <p id="modalSubtitle" class="modal-sub">Congratulations on finishing the practice session.</p>
+      <div id="surpriseBonus" class="surprise-pill">🎁 Surprise Bonus!</div>
+
+      <div class="modal-stats">
+        <div class="stat-box">
+          <div id="modalWpm" class="stat-val">0</div>
+          <div class="stat-lbl">WPM</div>
         </div>
-        <div class="stat">
-          <div class="v" id="acc">100%</div>
-          <div class="l">Accuracy</div>
+        <div class="stat-box">
+          <div id="modalAcc" class="stat-val">100%</div>
+          <div class="stat-lbl">ACCURACY</div>
         </div>
-        <div class="stat">
-          <div class="v" id="time">0:00</div>
-          <div class="l">Time</div>
-        </div>
-        <div class="stat">
-          <div class="v" id="prog">0%</div>
-          <div class="l">Progress</div>
+        <div class="stat-box">
+          <div id="modalTime" class="stat-val">0:00</div>
+          <div class="stat-lbl">TIME</div>
         </div>
       </div>
-      <input
-        id="inp"
-        style="position: absolute; opacity: 0; height: 0; width: 0"
-        autocomplete="off"
-      />
-      <div class="textbox" id="textbox" tabindex="0"></div>
-      <div class="btns">
-        <button onclick="start()">Start Typing</button
-        ><button class="sec" onclick="reset()">Reset</button>
-      </div>
-      <div class="kb" id="kb"></div>
-      <div class="panel">
-        <h3>Achievements</h3>
-        <div class="badges" id="badges"></div>
-        <p>
-          Best WPM: <span id="bestwpm">0</span> | Avg Acc:
-          <span id="avgacc">0%</span> | Done: <span id="completed">0</span>
-        </p>
-      </div>
-      <div class="panel hidden" id="result">
-        <h2>Lesson Completed</h2>
-        <p>
-          WPM: <span id="rwpm">0</span> | Acc: <span id="racc">0%</span> | Time:
-          <span id="rtime">0s</span>
-        </p>
-        <button onclick="start()">Retry</button
-        ><button class="sec" onclick="nextLesson()">Next</button>
+
+      <div class="modal-actions">
+        <button class="btn modal-btn" type="button" onclick="closeModal()">Close</button>
+        <button class="btn modal-btn" type="button" onclick="retryLesson()">Retry</button>
+        <button class="btn primary modal-btn" type="button" onclick="modalNextLesson()">Next Lesson</button>
       </div>
     </div>
-  </body>
+  </div>
+
   <script src="script.js"></script>
+</body>
 </html>
