@@ -143,6 +143,8 @@ let isLessonFinished = false;
 let soundOn = true;
 let webImeOn = true;
 let audioCtx = null;
+let autoNextTimerId = null;
+const AUTO_NEXT_SECONDS = 5;
 const ACCENTS = ["#0284c7", "#0891b2", "#059669", "#16a34a", "#4f46e5", "#7c3aed", "#9333ea", "#be185d"];
 
 function setAccent(hex) {
@@ -277,6 +279,9 @@ function buildKeyboardOnce() {
         keyGlyphEls.set(k.code, { keyData: k, glyphEl: kh });
       }
 
+      btn.addEventListener("mousedown", (e) => {
+        e.preventDefault();
+      });
       btn.addEventListener("click", () => {
         if (k.shiftKey) {
           isShiftLatched = !isShiftLatched;
@@ -294,8 +299,8 @@ function buildKeyboardOnce() {
           const ch = useShift ? k.shift : k.normal;
           handleChar(ch);
           if (isShiftLatched) {
-  isShiftLatched = false;
-  isLessonFinished = false;
+            isShiftLatched = false;
+            isLessonFinished = false;
             updateKeyboardState();
           }
           focusTypingArea();
@@ -526,22 +531,76 @@ function renderProgress() {
   });
 }
 
+const SURPRISES = [
+  { medal: "🥳", title: "Lesson Completed!", sub: "Congratulations on finishing the practice session." },
+  { medal: "🎉", title: "Amazing Work!", sub: "You made it to the end. Keep the streak going!" },
+  { medal: "🏆", title: "You Did It!", sub: "Another lesson down — your Khmer typing is getting sharper." },
+  { medal: "🎁", title: "Surprise Gift Unlocked!", sub: "A little reward for your effort. Ready for the next one?" },
+  { medal: "⭐", title: "Nice Typing!", sub: "Great rhythm. Let's level up again." }
+];
+
 function showCompletionModal(wpm, acc, time) {
   const m = document.getElementById("completeModal");
   document.getElementById("modalWpm").textContent = wpm;
   document.getElementById("modalAcc").textContent = acc + "%";
   document.getElementById("modalTime").textContent = time;
+
+  const surprise = SURPRISES[Math.floor(Math.random() * SURPRISES.length)];
+  document.getElementById("modalMedal").textContent = surprise.medal;
+  document.getElementById("modalTitle").textContent = surprise.title;
+  document.getElementById("modalSubtitle").textContent = surprise.sub;
+
   m.classList.remove("hidden");
+  startAutoNext(AUTO_NEXT_SECONDS);
 }
+
+function cancelAutoNext() {
+  if (autoNextTimerId !== null) {
+    clearInterval(autoNextTimerId);
+    autoNextTimerId = null;
+  }
+  const hint = document.getElementById("autoNextHint");
+  if (hint) hint.classList.add("hidden");
+  const fill = document.getElementById("autoNextFill");
+  if (fill) fill.style.width = "100%";
+}
+
+function startAutoNext(seconds = AUTO_NEXT_SECONDS) {
+  cancelAutoNext();
+  const hint = document.getElementById("autoNextHint");
+  const count = document.getElementById("autoNextCount");
+  const fill = document.getElementById("autoNextFill");
+  if (!hint || !count || !fill) return;
+
+  hint.classList.remove("hidden");
+  const totalMs = seconds * 1000;
+  const startedAt = Date.now();
+  count.textContent = String(seconds);
+  fill.style.width = "100%";
+
+  autoNextTimerId = setInterval(() => {
+    const remainMs = Math.max(totalMs - (Date.now() - startedAt), 0);
+    count.textContent = String(Math.ceil(remainMs / 1000));
+    fill.style.width = `${(remainMs / totalMs) * 100}%`;
+    if (remainMs <= 0) {
+      cancelAutoNext();
+      modalNextLesson();
+    }
+  }, 100);
+}
+
 function closeModal() {
+  cancelAutoNext();
   document.getElementById("completeModal").classList.add("hidden");
 }
 function retryLesson() {
+  cancelAutoNext();
   isLessonFinished = false;
   closeModal();
   loadLesson(currentLessonIdx);
 }
 function modalNextLesson() {
+  cancelAutoNext();
   isLessonFinished = false;
   closeModal();
   nextLesson();
@@ -609,6 +668,23 @@ window.addEventListener("keyup", (e) => {
   }
 });
 
+// Ensure typing area keeps focus when clicking anywhere
+document.addEventListener("click", (e) => {
+  const isKeyboardButton = e.target.closest(".key");
+  const isTypingArea = e.target.closest("#promptBox");
+  const isModal = e.target.closest(".modal-card");
+  const isSelect = e.target.closest("select");
+  const isButton = e.target.closest("button:not(.key)");
+  
+  // Don't refocus if clicking on modal, selects, or non-keyboard buttons
+  if (isModal || isSelect || isButton) return;
+  
+  // Refocus typing area if not clicking on it or keyboard
+  if (!isTypingArea && !isKeyboardButton) {
+    focusTypingArea();
+  }
+});
+
 let particles = [];
 
 function spawnParticle(x, y, color) {
@@ -649,4 +725,9 @@ window.addEventListener("DOMContentLoaded", () => {
   loadLesson(0);
   renderProgress();
   focusTypingArea();
+
+  // Keep IME working when window regains focus
+  window.addEventListener("focus", () => {
+    focusTypingArea();
+  });
 });
