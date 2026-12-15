@@ -72,10 +72,10 @@ const KB_ROWS = [
     { code: "Digit0", label: "0", normal: "០", shift: ")" },
     { code: "Minus", label: "-", normal: "ឥ", shift: "៌" },
     { code: "Equal", label: "=", normal: "ឲ", shift: "+" },
-    { code: "Backspace", label: "Backspace", fn: true, cls: "w-2" }
+    { code: "Backspace", label: "Backspace", short: "⌫", fn: true, cls: "w-2" }
   ],
   [
-    { code: "Tab", label: "Tab", fn: true, cls: "w-1_5" },
+    { code: "Tab", label: "Tab", short: "⇥", fn: true, cls: "w-1_5" },
     { code: "KeyQ", label: "Q", normal: "ឆ", shift: "ឈ" },
     { code: "KeyW", label: "W", normal: "ឹ", shift: "ឺ" },
     { code: "KeyE", label: "E", normal: "េ", shift: "ែ" },
@@ -91,7 +91,7 @@ const KB_ROWS = [
     { code: "Backslash", label: "\\", normal: "ឮ", shift: "ឭ" }
   ],
   [
-    { code: "CapsLock", label: "Caps Lock", fn: true, cls: "w-1_5" },
+    { code: "CapsLock", label: "Caps Lock", short: "Caps", fn: true, cls: "w-1_5" },
     { code: "KeyA", label: "A", normal: "ា", shift: "ាំ" },
     { code: "KeyS", label: "S", normal: "ស", shift: "ៃ" },
     { code: "KeyD", label: "D", normal: "ដ", shift: "ឌ" },
@@ -103,10 +103,10 @@ const KB_ROWS = [
     { code: "KeyL", label: "L", normal: "ល", shift: "ឡ" },
     { code: "Semicolon", label: ";", normal: "ើ", shift: "ោះ" },
     { code: "Quote", label: "'", normal: "់", shift: "៉" },
-    { code: "Enter", label: "Enter", fn: true, cls: "w-2_2" }
+    { code: "Enter", label: "Enter", short: "↵", fn: true, cls: "w-2_2" }
   ],
   [
-    { code: "ShiftLeft", label: "Shift", fn: true, shiftKey: true, cls: "w-2_2" },
+    { code: "ShiftLeft", label: "Shift", short: "⇧", fn: true, shiftKey: true, cls: "w-2_2" },
     { code: "KeyZ", label: "Z", normal: "ឋ", shift: "ឍ" },
     { code: "KeyX", label: "X", normal: "ខ", shift: "ឃ" },
     { code: "KeyC", label: "C", normal: "ច", shift: "ជ" },
@@ -117,7 +117,7 @@ const KB_ROWS = [
     { code: "Comma", label: ",", normal: "ុំ", shift: "ុះ" },
     { code: "Period", label: ".", normal: "។", shift: "៕" },
     { code: "Slash", label: "/", normal: "៊", shift: "?" },
-    { code: "ShiftRight", label: "Shift", fn: true, shiftKey: true, cls: "w-2_2" }
+    { code: "ShiftRight", label: "Shift", short: "⇧", fn: true, shiftKey: true, cls: "w-2_2" }
   ],
   [
     { code: "ControlLeft", label: "Ctrl", fn: true, cls: "w-1_5" },
@@ -264,7 +264,18 @@ function buildKeyboardOnce() {
       btn.dataset.code = k.code;
 
       if (k.fn) {
-        btn.textContent = k.label;
+        if (k.short) {
+          const full = document.createElement("span");
+          full.className = "fn-full";
+          full.textContent = k.label;
+          const short = document.createElement("span");
+          short.className = "fn-short";
+          short.textContent = k.short;
+          btn.appendChild(full);
+          btn.appendChild(short);
+        } else {
+          btn.textContent = k.label;
+        }
       } else {
         const lat = document.createElement("span");
         lat.className = "latin";
